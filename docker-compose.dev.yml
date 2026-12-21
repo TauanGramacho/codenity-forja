@@ -1,0 +1,43 @@
+name: forja-dev
+
+services:
+  immudb:
+    image: codenotary/immudb:1.11.2
+    restart: unless-stopped
+    environment:
+      IMMUDB_ADMIN_PASSWORD: ${IMMUDB_PASSWORD:?Defina IMMUDB_PASSWORD no .env}
+      IMMUDB_WEB_SERVER: "true"
+      IMMUDB_WEB_SERVER_PORT: "8080"
+      IMMUDB_PGSQL_SERVER: "false"
+      IMMUDB_METRICS_SERVER: "false"
+      IMMUDB_SWAGGERUI: "false"
+    ports:
+      - "127.0.0.1:${IMMUDB_PORTA_DEV:-8090}:8080"
+    volumes:
+      - immudb:/var/lib/immudb
+    healthcheck:
+      test: ["CMD", "immuadmin", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: codenity
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?Defina POSTGRES_SENHA no .env}
+      POSTGRES_DB: codenity_dbos
+    ports:
+      - "127.0.0.1:${POSTGRES_PORTA_DEV:-5433}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codenity -d codenity_dbos"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  immudb:
+  postgres:

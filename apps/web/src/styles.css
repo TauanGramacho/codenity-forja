@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/montserrat/wght.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+  --background: #f4f7f2;
+  --foreground: #101510;
+  --card: #ffffff;
+  --card-foreground: #101510;
+  --popover: #ffffff;
+  --popover-foreground: #101510;
+  --primary: #0a4810;
+  --primary-foreground: #ffffff;
+  --secondary: #edf2ea;
+  --secondary-foreground: #141914;
+  --muted: #eef3ec;
+  --muted-foreground: #5f6a5d;
+  --accent: #e5f6e7;
+  --accent-foreground: #0a4810;
+  --destructive: #c01f2e;
+  --border: #e1e8de;
+  --input: #d3ddcf;
+  --ring: #61ce70;
+  --marca: #61ce70;
+  --marca-escura: #0a4810;
+  --marca-funda: #062b0a;
+  --sidebar: #050805;
+  --sidebar-foreground: #f3f7f2;
+  --sidebar-primary: #61ce70;
+  --sidebar-primary-foreground: #050805;
+  --sidebar-accent: #111a12;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #162017;
+  --sidebar-ring: #61ce70;
+  --gradiente-marca: linear-gradient(135deg, #0a4810 0%, #1d7a29 55%, #4fbf5f 120%);
+}
+
+@theme inline {
+  --font-sans: "Montserrat Variable", Montserrat, Inter, "Segoe UI", Arial, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-marca: var(--marca);
+  --color-marca-escura: var(--marca-escura);
+  --color-marca-funda: var(--marca-funda);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-cartao: 0 1px 2px #0a48100a, 0 6px 24px -12px #0a48101f;
+  --shadow-elevado: 0 2px 4px #0a48100d, 0 24px 48px -20px #0a481038;
+  --shadow-botao: 0 1px 2px #062b0a33, 0 6px 16px -6px #0a481066, inset 0 1px 0 #ffffff26;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "tnum" 0; }
+  ::selection { background: #61ce7055; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+}
+
+@utility gradiente-marca { background-image: var(--gradiente-marca); }
+@utility texto-gradiente { background-image: linear-gradient(120deg, #0a4810, #3fae4f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.app-fundo { background: radial-gradient(1200px 500px at 85% -10%, #61ce701f, transparent 60%), radial-gradient(900px 400px at -10% 0%, #0a48100d, transparent 60%), var(--background); }
+.menu-lateral { background: radial-gradient(420px 260px at 0% 0%, #61ce701c, transparent 70%), radial-gradient(360px 300px at 100% 100%, #0a481033, transparent 70%), var(--sidebar); }
+.menu-lateral ::-webkit-scrollbar { width: 0; }
+.grade-pontos { background-image: radial-gradient(#ffffff14 1px, transparent 1px); background-size: 22px 22px; }
+.destaque-escuro { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(600px 260px at 100% 0%, #61ce7040, transparent 65%), radial-gradient(500px 240px at 0% 120%, #1d7a2955, transparent 70%), #050805; }
+.destaque-escuro::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(#ffffff12 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(90deg, transparent, #000 70%); }
+.entrar-sobe { animation: entrar-sobe .35s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes entrar-sobe { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.entrada { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100svh; background: var(--card); }
+.capa { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: clamp(28px, 4vw, 56px); color: #fff; background: radial-gradient(700px 420px at 100% 0%, #61ce7038, transparent 65%), radial-gradient(640px 420px at 0% 100%, #1d7a2955, transparent 70%), #050805; }
+.capa::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%); }
+.capa::after { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -180px; bottom: -200px; border-radius: 50%; background: radial-gradient(circle, #61ce7033, transparent 65%); filter: blur(10px); }
+@media (prefers-reduced-motion: no-preference) { .capa::after { animation: flutua 14s ease-in-out infinite alternate; } }
+@keyframes flutua { to { transform: translate3d(-60px, -40px, 0) scale(1.08); } }
+.capa.cliente { background: radial-gradient(120% 80% at 100% 0%, #ffffff2e, transparent 60%), linear-gradient(180deg, transparent 55%, #00000059 100%), linear-gradient(160deg, var(--cor-cliente, #0d110e) 0%, color-mix(in oklab, var(--cor-cliente, #0d110e) 80%, #050805) 100%); }
+.capa-topo { display: flex; align-items: center; gap: 12px; }
+.capa .marca-logo { display: block; width: 40px; height: auto; }
+.capa-topo .marca-nome { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+.capa-topo .marca-dona { font-weight: 600; color: #ffffff80; }
+.capa-topo .selo { margin-left: auto; padding: 4px 12px; border-radius: 99px; background: #ffffff14; border: 1px solid #ffffff26; font-size: .75rem; font-weight: 600; backdrop-filter: blur(6px); }
+.logo-cliente { display: block; max-width: 180px; max-height: 48px; padding: 6px 10px; border-radius: 10px; background: #fff; object-fit: contain; }
+.capa h2 { max-width: 16ch; font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 800; }
+.capa h2 em { font-style: normal; background: linear-gradient(120deg, #61ce70, #b9f0c0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.capa p { margin-top: 14px; max-width: 42ch; color: #c9d4c7; font-size: 1.02rem; line-height: 1.6; }
+.capa-lista { display: grid; gap: 12px; max-width: 440px; }
+.capa-lista li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #ffffff0a; border: 1px solid #ffffff14; backdrop-filter: blur(8px); font-size: .92rem; color: #e4ebe2; }
+.capa-lista li svg { flex: none; padding: 7px; width: 34px; height: 34px; border-radius: 10px; color: #61ce70; background: #61ce701f; }
+.capa-lista li b { display: block; color: #fff; font-weight: 700; }
+.capa-lista li span { color: #a9b6a7; font-size: .82rem; }
+.capa-rodape { font-size: .8rem; color: #8a978a; }
+.acesso { display: grid; place-items: center; padding: 40px clamp(20px, 5vw, 72px); }
+.acesso form { width: min(400px, 100%); display: grid; gap: 18px; }
+.saudacao { display: grid; gap: 8px; margin-bottom: 8px; }
+.saudacao img { width: 44px; height: 44px; margin-bottom: 14px; }
+.saudacao h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; }
+.campo-entrada { display: grid; gap: 8px; }
+.campo-entrada > span:first-child { font-size: .85rem; font-weight: 600; }
+.com-icone { position: relative; display: block; }
+.com-icone > svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
+.com-icone input { height: 48px; padding-left: 42px; border-radius: 12px; background: var(--background); }
+.com-icone input:focus-visible { background: var(--card); }
+.com-icone:has(.ver-senha) input { padding-right: 48px; }
+.ver-senha { position: absolute; right: 7px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--muted-foreground); cursor: pointer; }
+.ver-senha:hover { background: var(--muted); color: var(--foreground); }
+.entre-opcoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: .88rem; }
+.ligacao { padding: 4px 0; font-weight: 650; color: var(--marca-escura); cursor: pointer; }
+.ligacao:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ligacao:disabled { opacity: .6; cursor: default; }
+.botao-entrar { height: 48px; border-radius: 12px; font-size: .95rem; }
+.rodape-entrada { padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .85rem; }
+@media (max-width: 960px) {
+  .entrada { grid-template-columns: minmax(0, 1fr); }
+  .capa { gap: 24px; padding: 24px; }
+  .capa-lista, .capa p, .capa-rodape { display: none; }
+  .capa h2 { font-size: 1.7rem; }
+  .acesso { padding: 28px 20px 40px; place-items: start center; }
+}
+@keyframes carrega { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-text-fill-color: var(--foreground); -webkit-box-shadow: 0 0 0 40px var(--card) inset; transition: background-color 9999s; }
+.com-icone input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--background) inset; }

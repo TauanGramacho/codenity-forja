@@ -1,0 +1,10 @@
+{
+  "name": "@codenity/auth",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@codenity/db": "workspace:*",
+    "@codenity/shared": "workspace:*"
+  }
+}

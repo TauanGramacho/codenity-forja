@@ -1,0 +1,71 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    name: Deploy no servidor
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      USUARIO: ${{ secrets.DEPLOY_USER }}
+      CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
+      CONHECIDOS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      PORTA_SSH: ${{ vars.DEPLOY_PORT || '22' }}
+      PASTA: ${{ vars.DEPLOY_DIR || '/opt/forja' }}
+      REGISTRO: ghcr.io/${{ github.repository }}
+      ATOR: ${{ github.actor }}
+    steps:
+      - name: Conferir configuração
+        id: config
+        run: |
+          if [[ -z "$HOST" || -z "$USUARIO" || -z "$CHAVE" || -z "$CONHECIDOS" ]]; then
+            echo "::notice::Deploy não configurado. Cadastre DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY e DEPLOY_KNOWN_HOSTS nos segredos do repositório."
+            echo "pronto=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Baixar código
+        if: steps.config.outputs.pronto == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Preparar SSH
+        if: steps.config.outputs.pronto == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
+      - name: Baixar a imagem no servidor e subir
+        if: steps.config.outputs.pronto == 'true'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          versao="$(git rev-parse --short=12 HEAD)"
+          registro="${REGISTRO,,}"
+          ssh_destino=(-i ~/.ssh/deploy -p "$PORTA_SSH" -o StrictHostKeyChecking=yes "$USUARIO@$HOST")
+          printf '%s' "$TOKEN" | ssh "${ssh_destino[@]}" \
+            "set -e; c=\$(mktemp -d); trap 'rm -rf \$c' EXIT; docker --config \$c login ghcr.io -u '$ATOR' --password-stdin > /dev/null && docker --config \$c pull -q '$registro:$versao' && docker tag '$registro:$versao' 'forja-app:$versao' && docker rmi -f '$registro:$versao' > /dev/null"
+          git archive --format=tar.gz HEAD | ssh "${ssh_destino[@]}" \
+            "set -e; mkdir -p '$PASTA/releases/$versao' && tar -xzf - -C '$PASTA/releases/$versao' && bash '$PASTA/releases/$versao/instalacao/deploy-docker.sh' '$PASTA' '$versao'"
+      - name: Limpar chave
+        if: always()
+        run: rm -f ~/.ssh/deploy

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Checagem, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: codenity
+          POSTGRES_PASSWORD: codenity
+          POSTGRES_DB: codenity_dbos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U codenity -d codenity_dbos"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DBOS_SYSTEM_DATABASE_URL: postgres://codenity:codenity@127.0.0.1:5432/codenity_dbos
+      IMMUDB_EXE: ${{ github.workspace }}/.ferramentas/immudb
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Baixar o immudb (com checksum)
+        run: |
+          mkdir -p .ferramentas
+          curl -fsSL -o .ferramentas/immudb https://github.com/codenotary/immudb/releases/download/v1.11.2/immudb-v1.11.2-linux-amd64-static
+          echo "b3e483b0c16039a019b92aebebc99e960bdee8871bb5d0304f3dcd87878b77ef  .ferramentas/immudb" | sha256sum -c -
+          chmod +x .ferramentas/immudb
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+
+  imagem:
+    name: Imagem Docker
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construir
+        run: docker build -t imagem-local .
+      - name: Publicar no GitHub (ghcr.io) quando for a main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ATOR: ${{ github.actor }}
+          REPOSITORIO: ${{ github.repository }}
+        run: |
+          registro="ghcr.io/${REPOSITORIO,,}"
+          versao="$(git rev-parse --short=12 HEAD)"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ATOR" --password-stdin
+          docker tag imagem-local "$registro:$versao"
+          docker tag imagem-local "$registro:latest"
+          docker push "$registro:$versao"
+          docker push "$registro:latest"

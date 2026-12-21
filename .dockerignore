@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+dados
+.env
+.env.*
+!.env.example
+.git
+.github
+*.log
+docs

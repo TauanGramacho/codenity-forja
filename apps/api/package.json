@@ -1,0 +1,19 @@
+{
+  "name": "@codenity/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch --env-file=../../.env src/index.ts",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.7.0",
+    "@codenity/auth": "workspace:*",
+    "@codenity/db": "workspace:*",
+    "@codenity/email": "workspace:*",
+    "@codenity/shared": "workspace:*",
+    "@opencode-ai/sdk": "1.19.6",
+    "opencode-ai": "1.19.6",
+    "zod": "4.6.7"
+  }
+}

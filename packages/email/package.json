@@ -1,0 +1,13 @@
+{
+  "name": "@codenity/email",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@codenity/shared": "workspace:*",
+    "nodemailer": "10.6.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2"
+  }
+}
